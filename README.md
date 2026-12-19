@@ -30,5 +30,6 @@ A zero-dependency, browser-based Microsoft Word (`.docx`) generator designed for
 
 Because browsers block ES Module imports over `file://`, serve the folder over local HTTP:
 
-```bash
-python3 -m http.server 8000
+    python3 -m http.server 8000
+
+Then open `http://localhost:8000` in your browser. On GitHub Pages (`https://`), it works automatically with no build step.
