@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    ===========================================================================
+    MODULE: index.html (Presentation Shell)
+    ===========================================================================
+    ROLE:
+      Provides the semantic HTML structure for the Academic .docx Generator.
+      Contains zero inline JavaScript or CSS so styling and logic stay modular.
+
+    KEY ELEMENTS:
+      1. Form Card (#generatorForm): Captures style, metadata, optional Abstract,
+         typography, and starter content mode.
+      2. Live Spec Strip (.specs): Summarizes active margins, paging, headings,
+         and citation rules dynamically via js/app.js.
+      3. Preview Card (.preview-card): Renders a scaled Page 1 or Abstract
+         preview that updates on every keystroke.
+      4. Module Entry Point: Loads js/app.js as a native ES Module.
+    ===========================================================================
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta
+    name="description"
+    content="Generate formatted Microsoft Word (.docx) templates for CMOS 18th, APA 7th, and MLA 9th editions directly in your browser."
+  />
+  <title>Academic Paper .docx Template Generator (CMOS 18, APA 7, MLA 9)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <h1>Academic Paper <code>.docx</code> Generator</h1>
+      <p class="subtitle">
+        Build ready-to-write Microsoft Word templates formatted to the latest editions of
+        <strong>CMOS 18th</strong> (Notes &amp; Bibliography or Author-Date),
+        <strong>APA 7th</strong>, and <strong>MLA 9th</strong>.
+      </p>
+    </div>
+  </header>
+
+  <!-- Two-column workspace on desktop (>= 1024px); stacked cleanly on tablet/mobile -->
+  <main class="workspace">
+    <!-- LEFT COLUMN: Configuration Form -->
+    <section class="card form-card" aria-labelledby="formHeading">
+      <h2 id="formHeading" class="section-heading">Document Setup</h2>
+
+      <form id="generatorForm" novalidate>
+        <div class="grid">
+          <!-- Citation Style Selector (drives defaults across the entire app) -->
+          <div class="full-width">
+            <label for="citationStyle">Citation &amp; Formatting Style</label>
+            <select id="citationStyle">
+              <option value="cmos-nb" selected>CMOS 18th Edition — Notes and Bibliography</option>
+              <option value="cmos-ad">CMOS 18th Edition — Author-Date</option>
+              <option value="apa7">APA 7th Edition — Student Paper</option>
+              <option value="mla9">MLA 9th Edition</option>
+            </select>
+          </div>
+
+          <!-- Core Paper Metadata -->
+          <div class="full-width">
+            <label for="paperTitle">Paper Title (Title Case)</label>
+            <input
+              type="text"
+              id="paperTitle"
+              placeholder="e.g., Title of Your Paper: An Analytical Subtitle"
+              autocomplete="off"
+            />
+          </div>
+
+          <div>
+            <label for="studentName">Student Name</label>
+            <input
+              type="text"
+              id="studentName"
+              placeholder="e.g., Alex Morgan"
+              autocomplete="name"
+            />
+          </div>
+
+          <div>
+            <label for="courseName">Course Number &amp; Title</label>
+            <input
+              type="text"
+              id="courseName"
+              placeholder="e.g., HIST 201: Modern History"
+              autocomplete="off"
+            />
+          </div>
+
+          <div>
+            <label for="instructorName">Instructor Name</label>
+            <input
+              type="text"
+              id="instructorName"
+              placeholder="e.g., Dr. Jordan Patel"
+              autocomplete="off"
+            />
+          </div>
+
+          <div>
+            <label for="dueDate">Submission Date</label>
+            <input
+              type="text"
+              id="dueDate"
+              placeholder="October 15, 2026"
+              autocomplete="off"
+            />
+            <span class="field-hint" id="dateHint">Format: Month Day, Year (e.g., October 15, 2026)</span>
+          </div>
+
+          <!-- APA-Specific Fields (toggled dynamically by js/app.js) -->
+          <div id="institutionWrap" class="hidden">
+            <label for="institutionName">Department &amp; Institution (APA 7th)</label>
+            <input
+              type="text"
+              id="institutionName"
+              placeholder="e.g., Department of Psychology, State University"
+              autocomplete="organization"
+            />
+          </div>
+
+          <div id="runningHeadWrap" class="hidden">
+            <label for="runningHead">Running Head (Optional for APA Student Papers)</label>
+            <input
+              type="text"
+              id="runningHead"
+              maxlength="50"
+              placeholder="Leave blank unless instructor requires one"
+              autocomplete="off"
+            />
+            <span class="field-hint">Max 50 characters; automatically uppercased in Word header.</span>
+          </div>
+
+          <!-- Optional Abstract Toggle & Keywords -->
+          <div class="full-width toggle-box">
+            <label class="checkbox-label" for="includeAbstract">
+              <input type="checkbox" id="includeAbstract" />
+              <span class="checkbox-text">
+                <strong>Include Optional Abstract Page</strong>
+                <small id="abstractHint">Adds a formatted Abstract section and Keywords line before the main body.</small>
+              </span>
+            </label>
+          </div>
+
+          <div id="keywordsWrap" class="full-width hidden">
+            <label for="keywordsInput">Abstract Keywords (Comma-Separated)</label>
+            <input
+              type="text"
+              id="keywordsInput"
+              placeholder="e.g., research methodology, primary sources, policy analysis"
+              autocomplete="off"
+            />
+            <span class="field-hint">Leave blank to include an instructional placeholder in the document.</span>
+          </div>
+
+          <!-- Typography, Reference Spacing & Starter Content -->
+          <div>
+            <label for="fontChoice">Font &amp; Size</label>
+            <select id="fontChoice">
+              <option value="Times New Roman|24" selected>Times New Roman, 12pt (Universal Standard)</option>
+              <option value="Calibri|22">Calibri, 11pt (APA 7th Approved)</option>
+              <option value="Arial|22">Arial, 11pt (APA 7th Approved)</option>
+              <option value="Georgia|22">Georgia, 11pt (APA 7th Approved)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="refSpacing">Bibliography / References Spacing</label>
+            <select id="refSpacing">
+              <option value="single" selected>Single-Spaced Entries + Blank Line (CMOS)</option>
+              <option value="double">Double-Spaced Throughout (APA / MLA)</option>
+            </select>
+          </div>
+
+          <div class="full-width">
+            <label for="templateMode">Starter Content &amp; Placeholders</label>
+            <select id="templateMode">
+              <option value="guided" selected>Guided Template (Formatting Instructions + Citation Examples)</option>
+              <option value="clean">Clean Writing Skeleton (Bracketed Prompts + 1 Sample Citation)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Primary Action Controls -->
+        <div class="actions">
+          <button class="btn primary" id="downloadBtn" type="button">
+            <span id="downloadBtnText">Download Academic_Paper_CMOS18_NB.docx</span>
+          </button>
+          <button class="btn secondary" id="resetBtn" type="button">Reset Fields</button>
+        </div>
+
+        <div class="status" id="statusBox" role="status" aria-live="polite"></div>
+      </form>
+
+      <!-- Active Format Quick-Reference Specs -->
+      <div class="specs" aria-label="Active formatting specifications">
+        <div class="spec-item">
+          <strong>Margins &amp; Font</strong>
+          <span id="specFont">1" all sides &bull; 12pt Times New Roman</span>
+        </div>
+        <div class="spec-item">
+          <strong>Title &amp; Page Numbers</strong>
+          <span id="specPaging">Unnumbered cover &bull; Body starts at Page 1</span>
+        </div>
+        <div class="spec-item">
+          <strong>Headings &amp; Indents</strong>
+          <span id="specHeadings">L1 Bold Center &bull; L2 Bold Italic Center</span>
+        </div>
+        <div class="spec-item">
+          <strong>Citations &amp; Source List</strong>
+          <span id="specCitations">Real Word footnotes + 0.5" hanging Bibliography</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Sticky Live Preview -->
+    <aside class="card preview-card" aria-labelledby="previewTitleLabel">
+      <div class="preview-header">
+        <div>
+          <div class="preview-label" id="previewTitleLabel">Cover Page Preview</div>
+          <span class="style-badge" id="previewBadge">CMOS 18th — Notes &amp; Bibliography</span>
+        </div>
+
+        <!-- Toggle between Page 1 and Abstract when Abstract is enabled -->
+        <div class="preview-tabs hidden" id="previewTabs" role="tablist" aria-label="Preview page selector">
+          <button type="button" class="tab-btn active" id="tabPage1" role="tab" aria-selected="true">Page 1</button>
+          <button type="button" class="tab-btn" id="tabAbstract" role="tab" aria-selected="false">Abstract</button>
+        </div>
+      </div>
+
+      <div class="paper-viewport">
+        <div class="paper-sheet" id="paperSheet"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="app-footer">
+    <p>Runs 100% locally in your browser. Zero tracking, zero uploads, open-source OOXML builder.</p>
+  </footer>
+
+  <!-- Native ES Module Entry Point -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
