@@ -1,0 +1,508 @@
+/*
+  =============================================================================
+  MODULE: css/styles.css (Responsive Stylesheet)
+  =============================================================================
+  ROLE:
+    Mobile-first layout and styling designed for smartphones, tablets (iPad),
+    and desktop screens.
+
+  KEY DESIGN DECISIONS:
+    - Touch ergonomics: All inputs, selects, checkboxes, and buttons use at
+      least 44px height to meet Apple HIG / WCAG mobile touch standards.
+    - iOS Safari safety: Inputs use 16px (1rem) font size to prevent automatic
+      viewport zooming on focus, and body respects env(safe-area-inset-*).
+    - Desktop split layout: At >= 1024px, switches from stacked single-column
+      to a 2-column grid with a sticky Live Preview panel on the right.
+  =============================================================================
+*/
+
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff6ff;
+  --border: #cbd5e1;
+  --border-light: #e2e8f0;
+  --success-bg: #ecfdf5;
+  --success-text: #065f46;
+  --success-border: #a7f3d0;
+  --error-bg: #fef2f2;
+  --error-text: #991b1b;
+  --error-border: #fecaca;
+  --radius: 14px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(40px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* ============================================================================
+   Header & Main Responsive Workspace
+   ============================================================================ */
+.app-header {
+  max-width: 1200px;
+  margin: 0 auto 20px;
+}
+
+.app-header h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  letter-spacing: -0.02em;
+}
+
+.app-header code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  max-width: 72ch;
+}
+
+/* Mobile & Tablet default: single column */
+.workspace {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Desktop split view: form left, sticky preview right */
+@media (min-width: 1024px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+    gap: 24px;
+  }
+
+  .preview-card {
+    position: sticky;
+    top: 20px;
+  }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 24px;
+  }
+}
+
+.section-heading {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+/* ============================================================================
+   Form Controls & Touch Ergonomics
+   ============================================================================ */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.hidden {
+  display: none !important;
+}
+
+label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.field-hint {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+input[type="text"],
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 1rem; /* Keeps iOS Safari from auto-zooming on tap */
+  color: var(--text);
+  background: #ffffff;
+  appearance: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+select {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 12px) calc(50% - 2px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+}
+
+input[type="text"]:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+}
+
+/* Optional Abstract Toggle Box */
+.toggle-box {
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.checkbox-text strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.checkbox-text small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-top: 2px;
+}
+
+/* ============================================================================
+   Buttons & Status Feedback
+   ============================================================================ */
+.actions {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn {
+  min-height: 46px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, transform 0.08s ease;
+}
+
+.btn:active {
+  transform: scale(0.99);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: #ffffff;
+  flex: 1 1 240px;
+}
+
+.btn.primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn.secondary {
+  background: #ffffff;
+  color: var(--muted);
+  border-color: var(--border);
+  flex: 0 1 auto;
+}
+
+.btn.secondary:hover {
+  background: #f8fafc;
+  color: var(--text);
+}
+
+.status {
+  display: none;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
+  font-size: 0.9rem;
+}
+
+.status.error {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border-color: var(--error-border);
+}
+
+/* ============================================================================
+   Active Specification Grid
+   ============================================================================ */
+.specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.spec-item strong {
+  color: var(--text);
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* ============================================================================
+   Live Paper Preview (Mobile, Tablet, PC Friendly)
+   ============================================================================ */
+.preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.preview-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.style-badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.preview-tabs {
+  display: inline-flex;
+  background: #f1f5f9;
+  padding: 3px;
+  border-radius: 9px;
+  gap: 4px;
+}
+
+.tab-btn {
+  border: none;
+  background: transparent;
+  padding: 7px 12px;
+  min-height: 36px;
+  border-radius: 7px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: #ffffff;
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.paper-viewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.paper-sheet {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: clamp(18px, 4vw, 32px) clamp(18px, 4vw, 34px);
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: clamp(0.82rem, 1.5vw, 0.96rem);
+  line-height: 1.85;
+  color: #111827;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.02);
+  word-wrap: break-word;
+}
+
+.paper-running-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.92em;
+  min-height: 22px;
+  margin-bottom: 16px;
+  color: #374151;
+}
+
+.paper-running-header .rh-left {
+  text-transform: uppercase;
+}
+
+.paper-running-header .rh-right {
+  margin-left: auto;
+}
+
+.paper-cover-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 36px;
+  padding: 16px 0;
+}
+
+.paper-apa-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  padding-top: 24px;
+}
+
+.paper-apa-body .paper-title {
+  margin-bottom: 20px;
+}
+
+.paper-mla-body,
+.paper-abstract-body {
+  flex: 1;
+  text-align: left;
+}
+
+.paper-meta p,
+.paper-mla-meta p {
+  margin: 0;
+}
+
+.paper-title {
+  font-weight: 700;
+}
+
+.paper-center-heading {
+  text-align: center;
+  margin: 0 0 10px;
+}
+
+.paper-center-heading.bold {
+  font-weight: 700;
+}
+
+.paper-mla-title {
+  text-align: center;
+  font-weight: 400;
+  margin: 6px 0;
+}
+
+.paper-sample-indented {
+  text-indent: 2em;
+  margin: 0;
+  color: #4b5563;
+}
+
+.paper-sample-flush {
+  margin: 0 0 10px;
+  color: #4b5563;
+}
+
+.paper-keywords {
+  text-indent: 2em;
+  margin: 0;
+  color: #374151;
+}
+
+.app-footer {
+  max-width: 1200px;
+  margin: 24px auto 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
